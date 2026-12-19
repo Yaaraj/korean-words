@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מחפשים מילים בקוריאנית</title>
+<meta name="claude:search" content="משחק חיפוש והתאמת חפצים לאייפון ללימוד מילים יומיומיות בקוריאנית. חדרים מצוירים במבט אלכסוני, סופר, פארק, כיתה ובית, מלאים בחפצים. שקיות למעלה מבקשות מילים בהנגול, אוספים שלושה עותקים לכל שקית ומנקים את החדר, עם פס המתנה, רמזים, מילון, צלילים והגייה בקוריאנית. Hidden object match game, Korean word hunt, Hangul vocabulary, triple match style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--teal:#137266;--teal2:#0d564d;--kraft:#e0b07a;--kraft2:#b9844c;--red:#e0413a;--red2:#a92a24;--ok:#1a9b63;--ink:#2a1d12;--soft:#7a6552;--card:#fffaf2;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--teal);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.kr{font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:540px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:linear-gradient(var(--teal),var(--teal2) 210px)}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;color:#fff}
+.pill{background:rgba(0,0,0,.22);border-radius:999px;padding:3px 12px;font-weight:800;font-size:15px}
+.score{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.icon{width:40px;height:40px;border-radius:50%;border:0;background:var(--sun);display:grid;place-items:center;box-shadow:0 3px 0 #b8901b;cursor:pointer}
+.icon:focus-visible,.bag:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.icon svg{width:22px;height:22px}
+.bags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 10px 6px}
+.bag{position:relative;height:88px;border:0;padding:16px 4px 6px;border-radius:6px 6px 14px 14px;background:linear-gradient(var(--kraft),#d39c62);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 4px 0 var(--kraft2);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s}
+.bag::before{content:"";position:absolute;top:-13px;left:30%;right:30%;height:22px;border:4px solid var(--kraft2);border-bottom:0;border-radius:14px 14px 0 0}
+.bag::after{content:"";position:absolute;top:8px;left:8px;right:8px;height:3px;background:rgba(0,0,0,.1);border-radius:2px}
+.bag .w{font-weight:900;font-size:19px;line-height:1.1;white-space:nowrap}
+.bag .w.long{font-size:13px}
+.bag .c{margin-top:5px;background:#fff;border-radius:999px;padding:0 10px;font-weight:800;font-size:14px;direction:ltr;font-variant-numeric:tabular-nums}
+.bag.bump{transform:scale(1.08)}
+.bag.full{background:linear-gradient(#7fd3a6,#4fb683);box-shadow:0 4px 0 #2f8a5d}
+.bag.full .c{background:#fff;color:var(--ok)}
+.bag.empty{opacity:.35}
+.bag .h{font-size:14px;font-weight:800;color:#0b3d27}
+.trayrow{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;color:#fff}
+.trayrow small{font-weight:600;font-size:12px;line-height:1.2;opacity:.85}
+.tray{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:rgba(0,0,0,.22);border-radius:14px;padding:6px}
+.tray span{height:40px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:26px}
+.tray span.on{background:#fff3dd;box-shadow:inset 0 0 0 2px var(--kraft2);cursor:pointer}
+.tray.warn span.on{background:#ffd0cc;box-shadow:inset 0 0 0 2px var(--red)}
+.stage{position:relative;flex:1;min-height:0;border-radius:22px 22px 0 0;overflow:hidden;background:#efe6d6}
+.scene{position:absolute;inset:0;overflow:auto;direction:ltr;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scene::-webkit-scrollbar{display:none}
+#sv{display:block}
+.zoom{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.zoom button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,0,0,.18);font:800 24px Rubik,sans-serif;color:var(--teal2);cursor:pointer}
+.zoom button:focus-visible{outline:3px solid var(--teal2)}
+.it{cursor:pointer}
+.it text{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.it.bad .in{animation:shake .4s}
+.it.hint .in{animation:pulse .6s 4 alternate}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{to{transform:translateY(-6px)}}
+.fly{position:fixed;z-index:30;pointer-events:none;line-height:1;transform:translate(-50%,-50%);font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.card{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--card);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);border:3px solid var(--red);opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
+.card.on{opacity:1;transform:none}
+.card.good{border-color:var(--ok)}
+.card.hold{border-color:var(--kraft2)}
+.card .e{font-size:38px;line-height:1}
+.card b{font-size:22px;display:block;line-height:1.2}
+.card span{color:var(--soft);font-size:14px}
+.overlay{position:fixed;inset:0;background:rgba(5,30,26,.5);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.overlay[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:540px;border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h1{margin:0;font-size:34px;line-height:1.05}
+.sheet h2{margin:0 0 4px;font-size:27px;line-height:1.15}
+.sheet p{margin:8px 0;color:var(--soft)}
+.stars{font-size:40px;letter-spacing:4px;color:#e2d6c4;text-align:center;line-height:1.2}
+.stars .on{color:#f5b301}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:#f3e9d8;border-radius:14px;padding:8px;text-align:center}
+.stats b{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--soft)}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:14px;background:#f3e9d8;margin:6px 0;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.row .e{font-size:30px;line-height:1}
+.row .k{font-size:21px;font-weight:900}
+.row .h{color:var(--soft)}
+.row .m{margin-inline-start:auto;font-weight:800;font-size:13px}
+.row.no .m{color:var(--red)}.row.yes .m{color:var(--ok)}
+.label{font-size:13px;color:var(--soft);margin:14px 0 0}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font:800 19px Rubik,sans-serif;margin-top:14px;box-shadow:0 4px 0 var(--red2);cursor:pointer}
+.btn.alt{background:#efe3cf;color:var(--ink);box-shadow:0 4px 0 #cdbb9d}
+.btn:active,.icon:active{translate:0 3px;box-shadow:none}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin:8px 0;border:0;border-radius:14px;background:#f3e9d8;font:600 17px Rubik,sans-serif;color:inherit;cursor:pointer}
+.tog i{width:50px;height:30px;border-radius:999px;background:#cbbda6;position:relative;flex:none;transition:.2s}
+.tog i::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tog[aria-pressed=true] i{background:var(--ok)}
+.tog[aria-pressed=true] i::after{right:23px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.zoom .hint{background:var(--sun);color:#5a3d00;position:relative}
+.zoom .hint svg{width:24px;height:24px;display:block;margin:auto}
+.zoom .hint b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.zoom .hint:disabled{opacity:.45}
+.it.hint .in{animation:pulse .5s 6 alternate}
+.ring{fill:none;stroke:#ffd23f;stroke-width:5;animation:ring .9s 3}
+@keyframes ring{from{opacity:1}to{opacity:.2}}
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.sc{border-radius:18px;padding:12px 10px;background:#f3e9d8;text-align:center;box-shadow:0 4px 0 #d8c8ad}
+.sc .e{font-size:36px;line-height:1.1;display:block}
+.sc b{display:block;font-size:18px}
+.sc span{font-size:13px;color:var(--soft)}
+.sc.now{background:#d9f0e4;box-shadow:0 4px 0 #9fd3b8}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
+.tabs button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:#f3e9d8;font:600 15px Rubik,sans-serif;color:inherit;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--teal);color:#fff}
+.row .n{font-size:12px;color:var(--soft);margin-inline-start:auto}
+.row.locked{opacity:.45}
+.row.locked .k{letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="pill" id="lvl">שלב 1</span>
+    <span class="pill score" id="score">0</span>
+    <button class="icon" id="dictBtn" aria-label="מילון המילים"><svg viewBox="0 0 24 24" fill="none" stroke="#5a3d00" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg></button>
+    <button class="icon" id="gear" aria-label="הגדרות סאונד"><svg viewBox="0 0 24 24" fill="none" stroke="#5a3d00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M19.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  </header>
+  <div class="bags" id="bags"></div>
+  <div class="trayrow"><small>מחכים<br>לשקית</small><div class="tray" id="tray"><span></span><span></span><span></span><span></span></div></div>
+  <div class="stage">
+    <div class="scene" id="scene"><svg id="sv"><g id="room"></g><g id="its"></g><g id="fx"></g></svg></div>
+    <div class="zoom">
+      <button class="hint" id="hint" aria-label="רמז"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg><b id="hintN">3</b></button>
+      <button id="zin" aria-label="להגדיל">+</button>
+      <button id="zout" aria-label="להקטין">−</button>
+    </div>
+    <div class="card" id="card"></div>
+  </div>
+</div>
+<div class="overlay" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+<script>
+{
+const COPIES = 3, BAGS = 4, TRAY = 4, HINTS = 3;
+const words = list => list.map(([k, e, h]) => ({ k, e, h }));
+
+// ---------- vocabulary: [Korean, emoji, Hebrew] ----------
+const MARKET = words([
+  ['사과','🍎','תפוח'],['바나나','🍌','בננה'],['포도','🍇','ענבים'],['수박','🍉','אבטיח'],['딸기','🍓','תות'],['레몬','🍋','לימון'],
+  ['당근','🥕','גזר'],['토마토','🍅','עגבנייה'],['양파','🧅','בצל'],['감자','🥔','תפוח אדמה'],['오이','🥒','מלפפון'],['옥수수','🌽','תירס'],
+  ['마늘','🧄','שום'],['버섯','🍄','פטרייה'],['우유','🥛','חלב'],['치즈','🧀','גבינה'],['달걀','🥚','ביצה'],['빵','🍞','לחם'],
+  ['고기','🥩','בשר'],['생선','🐟','דג'],['주스','🧃','מיץ'],['커피','☕','קפה'],['사탕','🍬','סוכרייה'],['초콜릿','🍫','שוקולד'],
+  ['아이스크림','🍦','גלידה'],['꿀','🍯','דבש'],['소금','🧂','מלח'],['쿠키','🍪','עוגייה'],['바구니','🧺','סל'],['카트','🛒','עגלת קניות'],
+  ['돈','💵','כסף'],['영수증','🧾','קבלה'],['꽃','🌷','פרח'],['배','🍐','אגס'],['복숭아','🍑','אפרסק'],['파인애플','🍍','אננס'],
+  ['브로콜리','🥦','ברוקולי'],['고추','🌶️','פלפל חריף'],['땅콩','🥜','בוטנים'],['새우','🦐','שרימפס'],['케이크','🍰','עוגה'],['피자','🍕','פיצה']
+]);
+const PARK = words([
+  ['나무','🌳','עץ'],['꽃','🌷','פרח'],['잎','🍃','עלה'],['돌','🪨','אבן'],['공','⚽','כדור'],['자전거','🚲','אופניים'],
+  ['킥보드','🛴','קורקינט'],['스케이트보드','🛹','סקייטבורד'],['연','🪁','עפיפון'],['풍선','🎈','בלון'],['원반','🥏','פריזבי'],['새','🐦','ציפור'],
+  ['개','🐕','כלב'],['고양이','🐈','חתול'],['나비','🦋','פרפר'],['벌','🐝','דבורה'],['개미','🐜','נמלה'],['오리','🦆','ברווז'],
+  ['다람쥐','🐿️','סנאי'],['모자','🧢','כובע'],['선글라스','🕶️','משקפי שמש'],['우산','☂️','מטרייה'],['샌드위치','🥪','כריך'],['사과','🍎','תפוח'],
+  ['카메라','📷','מצלמה'],['책','📕','ספר'],['장갑','🧤','כפפות'],['쓰레기통','🗑️','פח'],['버섯','🍄','פטרייה'],['아이스크림','🍦','גלידה']
+]);
+const CLASS = words([
+  ['책','📕','ספר'],['공책','📓','מחברת'],['연필','✏️','עיפרון'],['펜','🖊️','עט'],['가위','✂️','מספריים'],['자','📏','סרגל'],
+  ['가방','🎒','תיק'],['시계','🕰️','שעון'],['컴퓨터','💻','מחשב'],['의자','🪑','כיסא'],['지구본','🌍','גלובוס'],['클립','📎','מהדק'],
+  ['압정','📌','נעץ'],['종','🔔','פעמון'],['물감','🎨','צבעים'],['크레용','🖍️','צבע שעווה'],['안경','👓','משקפיים'],['열쇠','🔑','מפתח'],
+  ['휴대폰','📱','טלפון נייד'],['달력','📅','לוח שנה'],['현미경','🔬','מיקרוסקופ'],['돋보기','🔍','זכוכית מגדלת'],['편지','✉️','מכתב'],['상자','📦','קופסה'],
+  ['트로피','🏆','גביע'],['사과','🍎','תפוח'],['우유','🥛','חלב'],['공','⚽','כדור']
+]);
+const HOME = words([
+  ['침대','🛏️','מיטה'],['소파','🛋️','ספה'],['의자','🪑','כיסא'],['텔레비전','📺','טלוויזיה'],['전화기','☎️','טלפון'],['시계','⏰','שעון מעורר'],
+  ['숟가락','🥄','כפית'],['칼','🔪','סכין'],['접시','🍽️','צלחת'],['열쇠','🔑','מפתח'],['거울','🪞','מראה'],['칫솔','🪥','מברשת שיניים'],
+  ['비누','🧼','סבון'],['휴지','🧻','נייר טואלט'],['양초','🕯️','נר'],['선물','🎁','מתנה'],['사진','🖼️','תמונה'],['곰인형','🧸','דובי'],
+  ['우산','☂️','מטרייה'],['신발','👟','נעליים'],['양말','🧦','גרביים'],['안경','👓','משקפיים'],['화분','🪴','עציץ'],['라디오','📻','רדיו'],
+  ['전구','💡','נורה'],['배터리','🔋','סוללה'],['망치','🔨','פטיש'],['책','📕','ספר'],['컵','🥤','כוס'],['바구니','🧺','סל']
+]);
+
+// ---------- isometric drawing ----------
+const P = (i, j, z = 0) => [200 + (i - j), 160 + (i + j) / 2 - z];
+const pts = a => a.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+const poly = (a, fill, extra = '') => `<polygon points="${pts(a)}" fill="${fill}" ${extra}/>`;
+const line = (a, b, c, w = 2) => `<polyline points="${pts([a, b])}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+function box(i0, j0, w, d, h, z0, [top, east, south], stroke = 'rgba(0,0,0,.12)'){
+  const i1 = i0 + w, j1 = j0 + d, zt = z0 + h, s = `stroke="${stroke}" stroke-width="1"`;
+  return poly([P(i1,j0,z0),P(i1,j1,z0),P(i1,j1,zt),P(i1,j0,zt)], east, s)
+       + poly([P(i0,j1,z0),P(i1,j1,z0),P(i1,j1,zt),P(i0,j1,zt)], south, s)
+       + poly([P(i0,j0,zt),P(i1,j0,zt),P(i1,j1,zt),P(i0,j1,zt)], top, s);
+}
+const flat = (i0, j0, w, d, fill, z = 0, extra = '') => poly([P(i0,j0,z),P(i0+w,j0,z),P(i0+w,j0+d,z),P(i0,j0+d,z)], fill, extra);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const WOOD = ['#e8b57c','#c98b4f','#a8692f'], CRATE = ['#e3a565','#bf7f3f','#9e6630'];
+const pattern = (id, a, b, size = 40) => `<pattern id="${id}" width="${size * 2}" height="${size * 2}" patternUnits="userSpaceOnUse"><rect width="${size * 2}" height="${size * 2}" fill="${a}"/><rect width="${size}" height="${size}" fill="${b}"/><rect x="${size}" y="${size}" width="${size}" height="${size}" fill="${b}"/></pattern>`;
+const planks = (id, a, b) => `<pattern id="${id}" width="200" height="40" patternUnits="userSpaceOnUse"><rect width="200" height="40" fill="${a}"/><rect y="19" width="200" height="2" fill="${b}"/><rect x="70" width="2" height="20" fill="${b}"/><rect x="150" y="20" width="2" height="20" fill="${b}"/></pattern>`;
+const floor = id => `<g transform="matrix(1 .5 -1 .5 200 160)"><rect width="1600" height="1600" fill="url(#${id})"/></g>`;
+function walls(l, r, lb, rb, h = 420){
+  return poly([P(0,0,0),P(0,900,0),P(0,900,h),P(0,0,h)], l) + poly([P(0,0,0),P(900,0,0),P(900,0,h),P(0,0,h)], r)
+       + poly([P(0,0,0),P(0,900,0),P(0,900,34),P(0,0,34)], lb) + poly([P(0,0,0),P(900,0,0),P(900,0,34),P(0,0,34)], rb);
+}
+const rightSign = (text, i, z, w, fill, size = 21) => { const [x, y] = P(i, 0, z); return `<g transform="matrix(1 .5 0 1 ${x} ${y})"><rect x="0" y="-28" width="${w}" height="36" rx="8" fill="${fill}"/><text x="${w / 2}" y="-3" text-anchor="middle" font-size="${size}" font-weight="900" fill="#fff" class="kr">${text}</text></g>`; };
+function shelfUnit(i0, j0, len, back, colors = WOOD){
+  let s = back ? box(i0, j0, 6, len, 150, 0, ['#d9c3a2','#c4ab86','#b39870']) : '';
+  s += box(i0, j0, 50, 6, 150, 0, colors);
+  [0, 45, 90, 135].forEach(z => {
+    s += box(i0, j0, 50, len, 6, z, colors);
+    if (z < 135) for (let j = j0 + 12; j < j0 + len - 14; j += 34) s += poly([P(i0+50,j,z+1),P(i0+50,j+12,z+1),P(i0+50,j+12,z+5),P(i0+50,j,z+5)], '#ffd23f');
+  });
+  return s + box(i0, j0 + len - 6, 50, 6, 150, 0, colors);
+}
+function fridge(i0, len, cap){
+  let s = box(i0, 0, len, 50, 140, 0, ['#f4f8f9','#dbe6ea','#c7d6dc']);
+  s += poly([P(i0+8,50,6),P(i0+len-8,50,6),P(i0+len-8,50,134),P(i0+8,50,134)], '#bfe8f7', 'opacity=".75"');
+  [41,76,111].forEach(z => s += line(P(i0+8,50,z), P(i0+len-8,50,z), '#8fbfd0'));
+  for (let i = i0 + 70; i < i0 + len - 20; i += 70) s += line(P(i,50,6), P(i,50,134), '#9fb3bb', 3);
+  return s + box(i0, 0, len, 50, 8, 140, cap);
+}
+function crate(i0, j0, h = 32){
+  let s = box(i0, j0, 50, 50, h, 0, CRATE);
+  [10, 21].forEach(z => { s += line(P(i0+50,j0,z), P(i0+50,j0+50,z), '#8a5424') + line(P(i0,j0+50,z), P(i0+50,j0+50,z), '#7a4a1f'); });
+  return s;
+}
+function table(i0, j0, w, d, h, top, leg = '#8a5a2b'){
+  let s = '';
+  [[i0+4,j0+4],[i0+w-10,j0+4],[i0+4,j0+d-10],[i0+w-10,j0+d-10]].forEach(([i, j]) => s += box(i, j, 6, 6, h - 6, 0, [leg, leg, leg]));
+  return s + box(i0, j0, w, d, 6, h - 6, top);
+}
+function chair(i0, j0, back = 'j', c = ['#e05a4f','#c4473d','#a6372f']){
+  let s = '';
+  [[i0+2,j0+2],[i0+22,j0+2],[i0+2,j0+22],[i0+22,j0+22]].forEach(([i, j]) => s += box(i, j, 4, 4, 20, 0, ['#555','#444','#333']));
+  s += box(i0, j0, 28, 28, 4, 20, c);
+  return s + (back === 'j' ? box(i0, j0 + 24, 28, 4, 34, 24, c) : box(i0, j0, 4, 28, 34, 24, c));
+}
+function tree(i, j, r = 50){
+  const [x, y] = P(i + 10, j + 10, 0), c = P(i + 10, j + 10, 95);
+  return box(i, j, 20, 20, 80, 0, ['#9c6b3c','#7d522a','#6a4422']) + `<ellipse cx="${x}" cy="${y + 2}" rx="${r * .8}" ry="${r * .3}" fill="#000" opacity=".1"/>`
+    + `<circle cx="${c[0] - r * .45}" cy="${c[1] + 8}" r="${r * .7}" fill="#3f8f45"/><circle cx="${c[0] + r * .45}" cy="${c[1] + 6}" r="${r * .72}" fill="#3a8540"/><circle cx="${c[0]}" cy="${c[1] - r * .35}" r="${r * .8}" fill="#4fa553"/>`;
+}
+function pond(ci, cj, r){
+  const ring = rr => [...Array(28).keys()].map(n => { const a = n / 28 * Math.PI * 2; return P(ci + rr * Math.cos(a), cj + rr * Math.sin(a)); });
+  return poly(ring(r + 10), '#c9b48a') + poly(ring(r), '#6cc3e8') + poly(ring(r * .55), '#8fd3ef');
+}
+
+// spots: each returns [i, j, z, kind]
+const shelfSpot = (i, j0, len) => () => [i, j0 + 10 + Math.random() * (len - 20), pickOne([0, 45, 90]) + 6, 'shelf'];
+const fridgeSpot = (i0, len) => () => [i0 + 14 + Math.random() * (len - 28), 48, pickOne([6, 41, 76, 111]), 'fridge'];
+const topSpot = (i0, j0, w, d, z) => () => [i0 + 4 + Math.random() * (w - 8), j0 + 4 + Math.random() * (d - 8), z, 'top'];
+
+// Each scene: its words, its drawing, where objects can sit, and where the floor is taken.
+// To add another scene, add an entry with the same fields.
+const SCENES = {
+  market: {
+    name: 'סופר', kr: '마트', icon: '🛒', items: MARKET, floorShare: .36,
+    blocks: [[0,40,50,170],[0,240,50,156],[70,0,150,50],[270,0,130,50],[196,226,108,58],[150,230,50,110],[420,330,50,170],[380,540,50,150],[540,330,110,60],[600,620,60,60],[700,450,50,100]],
+    spots: [
+      [5, shelfSpot(25, 40, 170)], [4.5, shelfSpot(25, 240, 156)], [4, fridgeSpot(70, 150)], [3.5, fridgeSpot(270, 130)],
+      [5, shelfSpot(445, 330, 170)], [4.5, shelfSpot(405, 540, 150)], [1.2, topSpot(262, 232, 36, 48, 46)], [1.5, topSpot(150, 230, 50, 110, 32)],
+      [2.2, topSpot(544, 334, 102, 52, 36)], [1, topSpot(600, 620, 28, 60, 50)], [1, topSpot(628, 620, 32, 60, 25)], [1.5, topSpot(700, 450, 50, 100, 32)]
+    ],
+    room(){
+      let s = `<defs>${pattern('fl', '#f5efe4', '#e3d8c4')}</defs>` + walls('#bfe3d0', '#fbe9cf', '#8fc8ad', '#efcf9f') + floor('fl');
+      s += rightSign('동네 마트', 40, 175, 126, '#e0413a');
+      s += shelfUnit(0, 40, 170) + shelfUnit(0, 240, 156);
+      s += fridge(70, 150, ['#2f9fd8','#2588bb','#1e75a3']) + fridge(270, 130, ['#e0413a','#c7352f','#a92a24']);
+      s += crate(150, 230) + crate(150, 290);
+      s += box(200, 230, 100, 50, 40, 0, ['#e0413a','#c7352f','#a92a24']) + box(196, 226, 108, 58, 6, 40, ['#fdf7ee','#e4dccd','#d3c9b7']);
+      s += box(206, 236, 50, 38, 2, 46, ['#3b3b3b','#2a2a2a','#222']) + box(274, 258, 22, 18, 18, 46, ['#9aa4aa','#7c868c','#6b747a']);
+      s += shelfUnit(420, 330, 170, true) + shelfUnit(380, 540, 150, true);
+      s += box(540, 330, 110, 60, 36, 0, ['#f4f8f9','#dbe6ea','#c7d6dc']) + flat(546, 336, 98, 48, '#bfe8f7', 36, 'opacity=".8"');
+      s += box(600, 620, 28, 60, 50, 0, ['#9bd06c','#6fae45','#5a9536']) + box(628, 620, 32, 60, 25, 0, ['#9bd06c','#6fae45','#5a9536']);
+      return s + crate(700, 450) + crate(700, 500);
+    }
+  },
+  park: {
+    name: 'פארק', kr: '공원', icon: '🌳', items: PARK, floorShare: .56,
+    blocks: [[60,140,20,20],[60,330,20,20],[420,80,20,20],[700,700,20,20],[150,200,30,110],[400,150,110,30],[420,460,70,110],[600,420,90,90],[230,490,140,140],[560,260,60,60]],
+    spots: [
+      [2.5, topSpot(152, 204, 26, 102, 22)], [2.5, topSpot(404, 152, 102, 26, 22)], [3, topSpot(300, 300, 100, 80, 2)],
+      [3, topSpot(424, 464, 62, 102, 40)], [2.5, topSpot(604, 424, 82, 82, 14)], [1.5, topSpot(562, 262, 56, 56, 50)]
+    ],
+    room(){
+      let s = `<defs>${pattern('gr', '#8fcf6b', '#82c45f', 50)}</defs>`;
+      s += `<rect x="-400" y="-400" width="1400" height="900" fill="#bfe6ff"/>`;
+      s += walls('#4f9a4a', '#58a352', '#3f8a3c', '#468f40', 110);
+      s += floor('gr');
+      s += flat(0, 400, 1400, 70, '#efdcae') + flat(0, 400, 1400, 4, '#d9c48f') + flat(0, 466, 1400, 4, '#d9c48f');
+      s += pond(300, 560, 60);
+      s += box(150, 200, 30, 110, 22, 0, WOOD) + box(150, 200, 6, 110, 48, 0, WOOD);
+      s += box(400, 150, 110, 30, 22, 0, WOOD) + box(400, 150, 110, 6, 48, 0, WOOD);
+      s += flat(300, 300, 100, 80, '#e0413a', 1) + flat(320, 300, 20, 80, '#fff', 1.5, 'opacity=".7"') + flat(360, 300, 20, 80, '#fff', 1.5, 'opacity=".7"');
+      s += table(420, 460, 70, 110, 40, WOOD);
+      s += box(600, 420, 90, 90, 14, 0, WOOD) + flat(606, 426, 78, 78, '#f3d68e', 14);
+      s += box(560, 260, 60, 60, 50, 0, ['#ffd23f','#e0b52a','#c79e1f']) + box(556, 256, 68, 68, 6, 50, ['#e0413a','#c7352f','#a92a24']);
+      return s + tree(60, 140) + tree(420, 80) + tree(60, 330, 44) + tree(700, 700, 46);
+    }
+  },
+  classroom: {
+    name: 'כיתה', kr: '교실', icon: '✏️', items: CLASS, floorShare: .34,
+    desks: [[250,240],[250,370],[250,500],[390,240],[390,370],[390,500],[530,240],[530,370],[530,500]],
+    get blocks(){ return [[0,40,50,170],[0,240,50,156],[90,70,140,50],...this.desks.map(([i, j]) => [i, j, 70, 90])]; },
+    get spots(){ return [[5, shelfSpot(25, 40, 170)], [4.5, shelfSpot(25, 240, 156)], [3, topSpot(92, 72, 136, 46, 42)], ...this.desks.map(([i, j]) => [1.7, topSpot(i + 2, j + 2, 66, 46, 36)])]; },
+    room(){
+      let s = `<defs>${planks('wd', '#d9a86c', '#c08d52')}</defs>` + walls('#f6e3c4', '#cfe3f0', '#d8b88a', '#a9c6d8') + floor('wd');
+      s += poly([P(60,0,60),P(300,0,60),P(300,0,150),P(60,0,150)], '#2f5d4a', 'stroke="#a8692f" stroke-width="6"');
+      const [x, y] = P(90, 0, 112);
+      s += `<g transform="matrix(1 .5 0 1 ${x} ${y})"><text x="0" y="0" font-size="24" font-weight="700" fill="#e9f3ea" class="kr">안녕하세요!</text></g>`;
+      s += shelfUnit(0, 40, 170, false, ['#7fb6d9','#5f99c0','#4a82a8']) + shelfUnit(0, 240, 156, false, ['#7fb6d9','#5f99c0','#4a82a8']);
+      s += box(90, 70, 140, 50, 42, 0, ['#c98b4f','#a8692f','#8a5424']);
+      this.desks.forEach(([i, j]) => { s += table(i, j, 70, 50, 36, ['#f1d9b0','#d9bb88','#c4a472'], '#6b7b86') + chair(i + 20, j + 56); });
+      return s;
+    }
+  },
+  home: {
+    name: 'בית', kr: '집', icon: '🛋️', items: HOME, floorShare: .4,
+    blocks: [[0,40,70,170],[0,240,50,156],[80,0,150,45],[270,0,130,50],[270,260,100,60],[450,330,90,110],[560,520,120,120],[700,450,50,50],[380,560,50,150]],
+    spots: [
+      [3.5, topSpot(22, 56, 46, 138, 24)], [4.5, shelfSpot(25, 240, 156)], [2.5, topSpot(82, 26, 146, 18, 40)], [3.5, fridgeSpot(270, 130)],
+      [2.5, topSpot(272, 262, 96, 56, 28)], [3, topSpot(452, 332, 86, 106, 40)], [3.5, topSpot(566, 526, 108, 108, 30)], [1.2, topSpot(702, 452, 46, 46, 40)],
+      [4.5, shelfSpot(405, 560, 150)]
+    ],
+    room(){
+      let s = `<defs>${planks('hw', '#e6c39a', '#d1aa7c')}</defs>` + walls('#f3d9d2', '#e9e2f5', '#d9b3a8', '#c9bfe0') + floor('hw');
+      s += flat(220, 200, 240, 200, '#d4544a') + flat(232, 212, 216, 176, '#e9a23b') + flat(244, 224, 192, 152, '#d4544a');
+      const sofa = ['#5b8fd6','#4677bd','#3866a5'];
+      s += box(0, 40, 70, 170, 24, 0, sofa) + box(0, 40, 18, 170, 58, 0, sofa) + box(0, 40, 70, 14, 42, 0, sofa) + box(0, 196, 70, 14, 42, 0, sofa);
+      s += shelfUnit(0, 240, 156);
+      s += box(80, 0, 150, 45, 40, 0, WOOD) + box(110, 8, 90, 8, 62, 40, ['#333','#222','#1a1a1a']) + poly([P(114,16,46),P(196,16,46),P(196,16,98),P(114,16,98)], '#3d5a73');
+      s += fridge(270, 130, ['#e9e2f5','#d6cdea','#c4b9dd']);
+      s += table(270, 260, 100, 60, 28, ['#f4e6d0','#dcc9ab','#c9b48f']);
+      s += table(450, 330, 90, 110, 40, WOOD) + chair(470, 446, 'j', ['#7fb6d9','#5f99c0','#4a82a8']) + chair(500, 446, 'j', ['#7fb6d9','#5f99c0','#4a82a8']);
+      s += box(560, 520, 120, 120, 22, 0, ['#c98b4f','#a8692f','#8a5424']) + box(564, 524, 112, 112, 8, 22, ['#fbfbfb','#e6e6e6','#d6d6d6']) + box(566, 526, 30, 108, 4, 30, ['#f9c9d4','#e7aebb','#d698a6']);
+      s += box(700, 450, 50, 50, 40, 0, WOOD);
+      return s + shelfUnit(380, 560, 150, true);
+    }
+  }
+};
+const SCENE_ORDER = ['market', 'park', 'classroom', 'home'];
+const VIEW = [-200, 40, 800, 960], HOME_X = 200, BOUNDS = { x0: -170, x1: 570, y0: 200, y1: 985 };
+
+function spotIn(scene){
+  if (Math.random() > scene.floorShare) {
+    const spots = scene.spots;
+    let r = Math.random() * spots.reduce((t, s) => t + s[0], 0);
+    for (const [w, f] of spots) if ((r -= w) < 0) return f();
+  }
+  const b = BOUNDS, blocks = scene.blocks, near = Math.random() < .6 ? pickOne(blocks) : null;
+  for (let t = 0; t < 80; t++) {
+    let i, j;
+    if (near) { i = near[0] - 60 + Math.random() * (near[2] + 120); j = near[1] - 60 + Math.random() * (near[3] + 120); }
+    else { i = Math.random() * 1300; j = Math.random() * 1300; }
+    const [x, y] = P(i, j);
+    if (i < 0 || j < 0 || i + j < 330 || x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue;
+    if (blocks.some(([a, c, w, d]) => i > a - 14 && i < a + w + 14 && j > c - 14 && j < c + d + 14)) continue;
+    return [i, j, 0, 'floor'];
+  }
+  return [500, 700, 0, 'floor'];
+}
+
+// ---------- storage, sound, voice ----------
+const store = {
+  get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+// one level number for the whole game; the rooms take turns and come back, so words repeat
+const sceneFor = lvl => SCENE_ORDER[(lvl - 1) % SCENE_ORDER.length];
+const prefs = Object.assign({ fx: true, voice: true }, store.get('krhunt-snd', {}));
+let ac = null;
+function audio(){
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+  } catch { ac = null; }
+  return ac;
+}
+function tone(f, t0, dur, type = 'sine', vol = .18, f2){
+  const a = ac; if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  good(){ tone(660, 0, .12, 'triangle', .2, 990); tone(1320, .06, .12, 'sine', .08); },
+  bag(){ [523, 659, 784, 1047].forEach((f, n) => tone(f, n * .08, .22, 'triangle', .18)); },
+  hold(){ tone(520, 0, .12, 'triangle', .14, 360); },
+  hint(){ [880, 1175, 1568].forEach((f, n) => tone(f, n * .07, .15, 'sine', .1)); },
+  win(){ [523, 659, 784, 659, 784, 1047].forEach((f, n) => tone(f, n * .11, .28, 'triangle', .16)); },
+  lose(){ [440, 392, 330, 262].forEach((f, n) => tone(f, n * .16, .3, 'triangle', .14)); },
+  click(){ tone(880, 0, .05, 'sine', .08); }
+};
+function sfx(name){ if (prefs.fx && audio()) try { SFX[name](); } catch {} }
+let koVoice = null;
+function pickVoice(){ try { koVoice = speechSynthesis.getVoices().find(v => /^ko/i.test(v.lang)) || null; } catch {} }
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch {}
+function speak(word, force){
+  if (!(prefs.voice || force)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'ko-KR'; if (koVoice) u.voice = koVoice; u.rate = .8;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
+// ---------- game ----------
+const $ = id => document.getElementById(id);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const kr = t => `<span class="kr" dir="ltr">${t}</span>`;
+let S, busy = false;
+const sc = () => SCENES[S.scene];
+const W = id => sc().items[id];
+// more bags (and objects) each level; a word can come in two bags
+const bagsFor = lvl => Math.min(16 + 2 * lvl, 26);
+const wordsFor = (lvl, n) => Math.min(12 + lvl, n);
+
+function pick(n, exclude = []){
+  // words you got wrong, and words you have seen less, come back more often
+  const miss = store.get('krhunt-miss', {}), seen = store.get('krhunt-dict', {})[S.scene] || {};
+  const pool = sc().items.map((it, id) => ({ id, w: 1 + 3 * (miss[it.k] || 0) + 2 / (1 + (seen[it.k] || 0)) })).filter(p => !exclude.includes(p.id));
+  const out = [];
+  while (out.length < n && pool.length) {
+    let r = Math.random() * pool.reduce((s, p) => s + p.w, 0);
+    let i = pool.findIndex(p => (r -= p.w) < 0); if (i < 0) i = pool.length - 1;
+    out.push(pool.splice(i, 1)[0].id);
+  }
+  return out;
+}
+
+function placeAll(ids){
+  const scene = sc(), placed = [];
+  return shuffle(ids).map((id, u) => {
+    let best = null;
+    for (let t = 0; t < 40; t++) {
+      const [i, j, z, kind] = spotIn(scene), [x, y] = P(i, j, z);
+      const d = Math.min(99, ...placed.map(p => Math.hypot(p[0] - x, p[1] - y)));
+      if (!best || d > best.d) best = { x, y, kind, d };
+      if (d > 26) break;
+    }
+    placed.push([best.x, best.y]);
+    const size = best.kind === 'floor' ? 44 + Math.random() * 8 : best.kind === 'fridge' ? 32 + Math.random() * 3 : 38 + Math.random() * 4;
+    const rot = best.kind === 'floor' ? Math.random() * 60 - 30 : Math.random() * 16 - 8;
+    return { u, id, x: Math.round(best.x), y: Math.round(best.y), s: Math.round(size), r: Math.round(rot), f: best.kind === 'floor' ? 1 : 0 };
+  });
+}
+
+function blank(scene, lvl){
+  return { scr: 'play', scene, lvl, words: [], queue: [], next: 0, bags: Array(BAGS).fill(null), items: [], gone: [], tray: [], score: 0, mist: [], done: [], maxTray: 0, hints: HINTS };
+}
+
+function newLevel(scene, lvl){
+  S = blank(scene, lvl);
+  S.words = pick(wordsFor(lvl, sc().items.length));
+  const extra = shuffle([...S.words]).slice(0, Math.max(0, bagsFor(lvl) - S.words.length));
+  S.queue = shuffle([...S.words, ...extra]);
+  // every object belongs to a bag: the goal is to clear the room
+  S.items = placeAll(S.queue.flatMap(id => Array(COPIES).fill(id)));
+  S.bags = S.bags.map(() => S.next < S.queue.length ? { w: S.queue[S.next++], c: 0 } : null);
+  drawRoom(); drawItems(); render(); homeView();
+}
+
+function drawRoom(){ $('room').innerHTML = sc().room(); }
+
+function drawItems(){
+  const vis = S.items.filter(it => !S.gone.includes(it.u)).sort((a, b) => a.y - b.y);
+  $('its').innerHTML = vis.map(it => `<g class="it" data-u="${it.u}" transform="translate(${it.x} ${it.y}) rotate(${it.r})"><g class="in">${it.f ? `<ellipse cy="1" rx="${it.s * .38}" ry="${it.s * .12}" fill="#000" opacity=".14"/>` : ''}<circle cy="${-it.s / 2}" r="${it.s * .55}" fill="#000" fill-opacity="0" pointer-events="all"/><text y="${-it.s / 2 + 1}" font-size="${it.s}" text-anchor="middle" dominant-baseline="central">${W(it.id).e}</text></g></g>`).join('');
+}
+
+function render(){
+  $('lvl').textContent = `${sc().name} · שלב ${S.lvl}`;
+  $('score').textContent = S.score;
+  $('bags').innerHTML = S.bags.map((b, n) => {
+    if (!b) return `<div class="bag empty" aria-hidden="true"></div>`;
+    const it = W(b.w), full = b.c >= COPIES;
+    return `<button class="bag${full ? ' full' : ''}" data-bag="${n}" aria-label="להשמיע את המילה">
+      <span class="w kr${it.k.length > 3 ? ' long' : ''}" dir="ltr">${it.k}</span>
+      ${full ? `<span class="h">${it.h}</span>` : `<span class="c">${b.c}/${COPIES}</span>`}</button>`;
+  }).join('');
+  [...$('tray').children].forEach((t, n) => { t.textContent = S.tray[n] != null ? W(S.tray[n]).e : ''; t.classList.toggle('on', S.tray[n] != null); });
+  $('tray').classList.toggle('warn', S.tray.length >= TRAY - 1);
+  $('hintN').textContent = S.hints ?? 0;
+  $('hint').disabled = S.scr !== 'play' || !(S.hints > 0);
+  renderSheet();
+}
+
+function showCard(html, good, neutral){
+  const c = $('card');
+  c.innerHTML = html; c.classList.toggle('good', !!good); c.classList.toggle('hold', !!neutral); c.classList.add('on');
+  clearTimeout(showCard.h); showCard.h = setTimeout(() => c.classList.remove('on'), 2600);
+}
+
+function fly(fromEl, toEl, emoji){
+  try {
+    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = 'fly'; f.textContent = emoji;
+    f.style.cssText = `left:${a.left + a.width / 2}px;top:${a.top + a.height / 2}px;font-size:${Math.max(24, a.height)}px`;
+    document.body.appendChild(f);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height * .65 - (a.top + a.height / 2);
+    const anim = f.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: `translate(calc(-50% + ${dx * .5}px), calc(-50% + ${dy * .5 - 40}px)) scale(1.3)`, offset: .45 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.5)`, opacity: .4 }], { duration: 480, easing: 'ease-in' });
+    anim.onfinish = () => f.remove();
+    setTimeout(() => f.remove(), 900);
+  } catch {}
+}
+
+function learn(w){
+  const d = store.get('krhunt-dict', {}), sk = S.scene;
+  d[sk] = d[sk] || {}; d[sk][w.k] = (d[sk][w.k] || 0) + 1;
+  store.set('krhunt-dict', d);
+}
+
+function tapItem(g){
+  if (busy || S.scr !== 'play') return;
+  audio();
+  const it = S.items.find(x => x.u === +g.dataset.u); if (!it || S.gone.includes(it.u)) return;
+  const n = S.bags.findIndex(b => b && b.w === it.id && b.c < COPIES), w = W(it.id);
+  S.gone.push(it.u);
+  if (n >= 0) {
+    const b = S.bags[n];
+    b.c++; S.score += 100;
+    fly(g.querySelector('text'), $('bags').querySelector(`[data-bag="${n}"]`), w.e);
+    g.remove(); sfx('good');
+    if (b.c >= COPIES) completeBag(n, 420); else setTimeout(render, 420);
+  } else {
+    // no bag wants it yet: it waits in the tray until its bag comes
+    S.tray.push(it.id); S.mist.push(it.id); S.maxTray = Math.max(S.maxTray, S.tray.length);
+    fly(g.querySelector('text'), $('tray').children[S.tray.length - 1], w.e);
+    g.remove(); sfx('hold'); speak(w.k);
+    showCard(`<span class="e">${w.e}</span><div><b>${kr(w.k)} = ${w.h}</b><span>${S.tray.length >= TRAY ? 'הפס התמלא' : 'מחכה בפס עד שתגיע השקית שלו'}</span></div>`, false, S.tray.length < TRAY);
+    setTimeout(render, 420);
+    if (S.tray.length >= TRAY) { busy = true; setTimeout(() => { busy = false; endLevel(false); }, 1300); }
+  }
+}
+
+function completeBag(n, delay){
+  const b = S.bags[n], w = W(b.w), miss = store.get('krhunt-miss', {});
+  S.score += 300; if (!S.done.includes(b.w)) S.done.push(b.w);
+  if (!S.mist.includes(b.w) && miss[w.k] > 0) { miss[w.k]--; store.set('krhunt-miss', miss); }
+  learn(w);
+  busy = true;
+  setTimeout(() => {
+    sfx('bag'); speak(w.k);
+    showCard(`<span class="e">${w.e}</span><div><b>${kr(w.k)} = ${w.h}</b><span>שקית מלאה</span></div>`, true);
+    render();
+    setTimeout(() => { busy = false; refill(n); }, 900);
+  }, delay);
+}
+
+// a new bag comes in, and takes whatever of its object is waiting in the tray
+function refill(n){
+  const b = S.bags[n] = S.next < S.queue.length ? { w: S.queue[S.next++], c: 0 } : null;
+  if (b) {
+    let pulled = 0;
+    S.tray = S.tray.filter(id => { if (id === b.w && b.c < COPIES) { b.c++; pulled++; S.score += 100; return false; } return true; });
+    render();
+    if (pulled) {
+      sfx('good');
+      const el = $('bags').querySelector(`[data-bag="${n}"]`);
+      el?.classList.add('bump'); setTimeout(() => el?.classList.remove('bump'), 250);
+    }
+    if (b.c >= COPIES) { completeBag(n, 350); return; }
+  }
+  if (S.bags.every(x => !x) && !S.tray.length) endLevel(true); else render();
+}
+
+function hint(){
+  if (busy || S.scr !== 'play' || !(S.hints > 0)) return;
+  audio();
+  const want = S.bags.filter(b => b && b.c < COPIES).map(b => b.w);
+  const it = S.items.find(x => !S.gone.includes(x.u) && want.includes(x.id));
+  if (!it) return;
+  S.hints--; sfx('hint');
+  const el = $('scene'), k = ZOOMS[zi], [vx, vy] = VIEW;
+  el.scrollTo({ left: (it.x - vx) * k - el.clientWidth / 2, top: (it.y - it.s / 2 - vy) * k - el.clientHeight / 2, behavior: 'smooth' });
+  const g = $('its').querySelector(`[data-u="${it.u}"]`);
+  g?.classList.add('hint');
+  $('fx').innerHTML = `<circle class="ring" cx="${it.x}" cy="${it.y - it.s / 2}" r="${it.s * .75}"/>`;
+  setTimeout(() => { g?.classList.remove('hint'); $('fx').innerHTML = ''; }, 2800);
+  render();
+}
+
+function endLevel(won){
+  S.scr = 'end'; S.won = won;
+  if (won) { sfx('win'); store.set('krhunt-lvl', Math.max(store.get('krhunt-lvl', 1), S.lvl + 1)); }
+  else {
+    sfx('lose');
+    const miss = store.get('krhunt-miss', {});
+    S.words.filter(id => !S.done.includes(id)).forEach(id => miss[W(id).k] = (miss[W(id).k] || 0) + 1);
+    store.set('krhunt-miss', miss);
+  }
+  if (S.score > store.get('krhunt-best', 0)) store.set('krhunt-best', S.score);
+  render();
+}
+
+let dictTab = null, back = 'play';
+function renderSheet(){
+  const ov = $('ov'), sh = $('sheet');
+  if (S.scr === 'start') {
+    const best = store.get('krhunt-best', 0), d = store.get('krhunt-dict', {});
+    const lv = store.get('krhunt-lvl', 1), now = sceneFor(lv);
+    const cards = SCENE_ORDER.map(k => { const s = SCENES[k], got = Object.keys(d[k] || {}).length;
+      return `<div class="sc${k === now ? ' now' : ''}"><span class="e">${s.icon}</span><b>${s.name} · ${kr(s.kr)}</b><span>${k === now ? 'השלב הבא' : `${got}/${s.items.length} מילים`}</span></div>`; }).join('');
+    sh.innerHTML = `<h1>מחפשים מילים</h1>
+      <p style="font-size:17px">קוריאנית מהיום־יום. החדרים מתחלפים לפי הסדר וחוזרים שוב, כדי שהמילים יחזרו.</p>
+      <div class="scenes">${cards}</div>
+      <button class="btn" data-act="go">${lv > 1 ? 'להמשיך' : 'יאללה, מתחילים'}: שלב ${lv} · ${SCENES[now].name}</button>
+      <p>כל שקית למעלה מבקשת מילה בהנגול, ואוספים לתוכה שלושה עותקים של החפץ. כל החפצים שייכים לשקיות, והמטרה היא לנקות את החדר.</p>
+      <p>חפץ שעוד אין לו שקית מחכה בפס של 4 מקומות. אם הפס מתמלא, השלב נגמר. גוררים עם האצבע כדי לזוז בחדר, והזכוכית המגדלת נותנת 3 רמזים בכל שלב.</p>
+      ${best ? `<p>השיא שלך: <b>${best}</b></p>` : ''}
+      <button class="btn alt" data-act="dict">המילון שלי</button>`;
+    ov.hidden = false;
+  } else if (S.scr === 'set') {
+    sh.innerHTML = `<h2>סאונד</h2>
+      <button class="tog" data-act="fx" aria-pressed="${prefs.fx}">צלילים במשחק<i></i></button>
+      <button class="tog" data-act="voice" aria-pressed="${prefs.voice}">הגייה בקוריאנית<i></i></button>
+      <button class="btn alt" data-act="test">לשמוע דוגמה: ${kr('안녕하세요')}</button>
+      <p>ההגייה משתמשת בקול הקוריאני של האייפון. אם לא שומעים כלום, כדאי לבדוק שמתג השקט בצד הטלפון כבוי.</p>
+      <button class="btn" data-act="close">חזרה</button>`;
+    ov.hidden = false;
+  } else if (S.scr === 'dict') {
+    const d = store.get('krhunt-dict', {}), tab = dictTab || S.scene, s = SCENES[tab], mine = d[tab] || {};
+    const tabs = SCENE_ORDER.map(k => `<button data-tab="${k}" aria-pressed="${k === tab}">${SCENES[k].name}</button>`).join('');
+    const got = s.items.filter(it => mine[it.k]), rest = s.items.filter(it => !mine[it.k]);
+    const rows = got.map(it => `<button class="row yes" data-sayk="${it.k}"><span class="e">${it.e}</span><span class="k kr" dir="ltr">${it.k}</span><span class="h">= ${it.h}</span><span class="n">נאסף ${mine[it.k]}×</span></button>`).join('')
+      + rest.map(it => `<div class="row locked"><span class="e">❔</span><span class="k">· · ·</span><span class="h">עוד לא נאסף</span></div>`).join('');
+    sh.innerHTML = `<h2>המילון שלי</h2>
+      <div class="tabs">${tabs}</div>
+      <p>אספת ${got.length} מתוך ${s.items.length} מילים ב${s.name}. לחיצה על מילה משמיעה אותה.</p>
+      ${rows}
+      <button class="btn" data-act="close">חזרה</button>`;
+    ov.hidden = false;
+  } else if (S.scr === 'end') {
+    const best = Math.max(store.get('krhunt-best', 0), S.score);
+    const stars = S.won ? (S.maxTray <= 1 ? 3 : S.maxTray <= 2 ? 2 : 1) : 0;
+    const rows = S.words.map(id => { const it = W(id), ok = S.done.includes(id);
+      return `<button class="row ${ok ? 'yes' : 'no'}" data-say="${id}"><span class="e">${it.e}</span><span class="k kr" dir="ltr">${it.k}</span><span class="h">= ${it.h}</span><span class="m">${ok ? 'נאסף' : 'לא הושלם'}</span></button>`; }).join('');
+    const wrong = [...new Set(S.mist)].map(id => { const it = W(id);
+      return `<button class="row no" data-say="${id}"><span class="e">${it.e}</span><span class="k kr" dir="ltr">${it.k}</span><span class="h">= ${it.h}</span></button>`; }).join('');
+    sh.innerHTML = `<h2>${S.won ? `שלב ${S.lvl} הושלם, החדר נקי!` : 'הפס התמלא'}</h2>
+      ${S.won ? `<div class="stars">${[0,1,2].map(n => `<span class="${n < stars ? 'on' : ''}">★</span>`).join('')}</div>` : ''}
+      <div class="stats"><div><b>${S.done.length}/${S.words.length}</b><span>מילים</span></div><div><b>${S.score}</b><span>ניקוד</span></div><div><b>${best}</b><span>שיא</span></div></div>
+      <button class="btn" data-act="${S.won ? 'next' : 'again'}">${S.won ? `לשלב ${S.lvl + 1} · ${SCENES[sceneFor(S.lvl + 1)].name}` : 'לנסות שוב'}</button>
+      <button class="btn alt" data-act="menu">לתפריט</button>
+      <p class="label">המילים של השלב · לחיצה משמיעה</p>${rows}
+      ${wrong ? `<p class="label">נכנסו לפס לפני שהשקית שלהם הגיעה</p>${wrong}` : ''}`;
+    ov.hidden = false;
+  } else ov.hidden = true;
+}
+
+// the room is bigger than the screen: it scrolls in both directions, and + / − change the zoom
+const ZOOMS = [.6, .75, .9, 1.05, 1.25, 1.5];
+let zi = ZOOMS.indexOf(store.get('krhunt-zoom2', .9)); if (zi < 0) zi = 2;
+function setZoom(n, keep = true){
+  const el = $('scene'), [vx, vy, vw, vh] = VIEW, old = ZOOMS[zi];
+  const cx = (el.scrollLeft + el.clientWidth / 2) / old, cy = (el.scrollTop + el.clientHeight / 2) / old;
+  zi = Math.min(ZOOMS.length - 1, Math.max(0, n));
+  const k = ZOOMS[zi], sv = $('sv');
+  sv.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+  sv.style.width = vw * k + 'px'; sv.style.height = vh * k + 'px';
+  if (keep) { el.scrollLeft = cx * k - el.clientWidth / 2; el.scrollTop = cy * k - el.clientHeight / 2; }
+  store.set('krhunt-zoom2', k);
+}
+function homeView(){
+  const el = $('scene'), k = ZOOMS[zi];
+  el.scrollLeft = (HOME_X - VIEW[0]) * k - el.clientWidth / 2; el.scrollTop = 0;
+}
+
+$('zin').addEventListener('click', () => { audio(); sfx('click'); setZoom(zi + 1); });
+$('zout').addEventListener('click', () => { audio(); sfx('click'); setZoom(zi - 1); });
+$('hint').addEventListener('click', hint);
+$('its').addEventListener('click', e => { const g = e.target.closest('.it'); if (g) tapItem(g); });
+$('tray').addEventListener('click', e => {
+  const n = [...$('tray').children].indexOf(e.target.closest('span')), id = S.tray[n];
+  if (id == null) return;
+  audio(); speak(W(id).k, true);
+  showCard(`<span class="e">${W(id).e}</span><div><b>${kr(W(id).k)} = ${W(id).h}</b><span>מחכה לשקית שלו</span></div>`, false, true);
+});
+$('bags').addEventListener('click', e => { const b = e.target.closest('[data-bag]'); if (b && S.bags[+b.dataset.bag]) { audio(); speak(W(S.bags[+b.dataset.bag].w).k, true); } });
+const openSheet = name => { audio(); sfx('click'); if (!['set', 'dict'].includes(S.scr)) back = S.scr; S.scr = name; dictTab = null; renderSheet(); };
+$('gear').addEventListener('click', () => openSheet('set'));
+$('dictBtn').addEventListener('click', () => openSheet('dict'));
+$('sheet').addEventListener('click', e => {
+  const say = e.target.closest('[data-say]'), sayk = e.target.closest('[data-sayk]');
+  if (say) { audio(); speak(W(+say.dataset.say).k, true); return; }
+  if (sayk) { audio(); speak(sayk.dataset.sayk, true); return; }
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { dictTab = tab.dataset.tab; renderSheet(); return; }
+  const scn = e.target.closest('[data-scene]');
+  const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
+  audio(); sfx('click');
+  if (act === 'go') { const lv = store.get('krhunt-lvl', 1); newLevel(sceneFor(lv), lv); }
+  else if (act === 'next') newLevel(sceneFor(S.lvl + 1), S.lvl + 1);
+  else if (act === 'again') newLevel(S.scene, S.lvl);
+  else if (act === 'menu') { S.scr = 'start'; render(); }
+  else if (act === 'dict') { back = S.scr; S.scr = 'dict'; renderSheet(); }
+  else if (act === 'fx' || act === 'voice') { prefs[act] = !prefs[act]; store.set('krhunt-snd', prefs); renderSheet(); }
+  else if (act === 'test') speak('안녕하세요', true);
+  else if (act === 'close') { S.scr = back; render(); }
+});
+
+function boot(d){
+  const ok = d && d.v === 5 && SCENES[d.scene] && Array.isArray(d.items) && Array.isArray(d.queue);
+  if (ok) { S = d; if (S.scr === 'set' || S.scr === 'dict') S.scr = back = 'play'; }
+  else {
+    const lv = store.get('krhunt-lvl', 1);
+    S = { ...blank(sceneFor(lv), lv), scr: 'start' };
+    const ids = pick(24); S.items = placeAll([...ids, ...ids, ...ids]);
+  }
+  S.v = 5;
+  busy = false;
+  setZoom(zi, false);
+  drawRoom(); drawItems(); render();
+  requestAnimationFrame(homeView);
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
